@@ -1,7 +1,6 @@
 import express from 'express';
 import { runDailyContentGeneration, runPublishingSweep } from '../services/schedulerService.js';
 import { getOrCreateSettings } from '../services/social/publisherService.js';
-import { getNowIST } from '../utils/istTime.js';
 
 const router = express.Router();
 
@@ -15,7 +14,7 @@ function verifyCronAuth(req, res, next) {
 
 router.get('/daily-gen', verifyCronAuth, async (_req, res, next) => {
   try {
-    const result = await runDailyContentGeneration();
+    const result = await runDailyContentGeneration({ maxPostsPerRun: 3 });
     res.json({ ok: true, ...result });
   } catch (err) {
     next(err);
@@ -24,19 +23,16 @@ router.get('/daily-gen', verifyCronAuth, async (_req, res, next) => {
 
 router.get('/publish-sweep', verifyCronAuth, async (_req, res, next) => {
   try {
-    // Also ensure today's posts are generated if daily-gen hasn't run yet today (IST)
     const settings = await getOrCreateSettings();
-    const todayIST = getNowIST().dateStr;
-    const lastGenIST = settings.lastAutoGenerationAt
-      ? getNowIST(new Date(settings.lastAutoGenerationAt)).dateStr
-      : '';
+    let genResult = null;
 
-    if (!settings.isPaused && lastGenIST !== todayIST) {
-      await runDailyContentGeneration();
+    // Generate at most 1 missing post per 5-min ping so cron-job.org (30s timeout) never times out
+    if (!settings.isPaused) {
+      genResult = await runDailyContentGeneration({ maxPostsPerRun: 1 });
     }
 
     await runPublishingSweep();
-    res.json({ ok: true, ranAt: new Date().toISOString() });
+    res.json({ ok: true, generated: genResult?.createdCount || 0, ranAt: new Date().toISOString() });
   } catch (err) {
     next(err);
   }

@@ -14,7 +14,7 @@ let isGenerationRunning = false;
  * Generates today's remaining scheduled posts for all enabled platforms.
  * Ensures each platform gets distinct topics at staggered IST times.
  */
-export async function runDailyContentGeneration({ force = false } = {}) {
+export async function runDailyContentGeneration({ force = false, maxPostsPerRun = 20 } = {}) {
   if (isGenerationRunning) {
     return { skipped: true, reason: 'Generation already in progress' };
   }
@@ -33,12 +33,14 @@ export async function runDailyContentGeneration({ force = false } = {}) {
     const usedTopicIdsToday = [];
 
     for (const platformName of ['instagram', 'facebook', 'pinterest']) {
+      if (createdPosts.length >= maxPostsPerRun) break;
       const cfg = settings.platforms?.[platformName];
       if (!cfg || !cfg.enabled) continue;
 
       const slots = (cfg.slotsIST || ['09:00', '14:00', '19:00']).slice(0, cfg.postsPerDay || 2);
 
       for (const slot of slots) {
+        if (createdPosts.length >= maxPostsPerRun) break;
         const existing = await Post.findOne({
           platform: platformName,
           scheduledSlotIST: slot,
@@ -113,7 +115,7 @@ export async function runPublishingSweep() {
       ],
     })
       .sort({ scheduledFor: 1 })
-      .limit(6);
+      .limit(2);
 
     for (const post of duePosts) {
       try {
