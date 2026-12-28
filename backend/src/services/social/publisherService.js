@@ -38,11 +38,7 @@ export async function buildAndSavePost({
 
   const format =
     formatOverride ||
-    (platform === 'pinterest'
-      ? 'pin'
-      : platform === 'instagram' && topicItem.suggestedFormat === 'carousel'
-        ? 'carousel'
-        : 'single');
+    (platform === 'pinterest' ? 'pin' : 'single');
 
   const recentPosts = await Post.find({ platform })
     .sort({ createdAt: -1 })
@@ -180,13 +176,13 @@ export async function regeneratePostImages(postId) {
       ? post.images.map((img) => ({
           prompt:
             img.promptUsed ||
-            `Cute cheerful cartoon illustration for kids aged 2-6 about ${post.topic}, bright colours, storybook style, no text`,
-          slideTitle: img.slideTitle || post.title || 'Creative Fun for Ages 2–6',
+            `Bright flat-lay product marketing photo of printed kids colouring book and activity ebook pages about ${post.topic} for ages 2-6, crisp white A4 sheets with cute colouring line art and colourful crayons on a clean pastel desk, warm lighting, no text`,
+          slideTitle: img.slideTitle || post.title || 'Printable Activity Ebooks',
         }))
       : [
           {
-            prompt: `Cute cheerful cartoon illustration for kids aged 2-6 about ${post.topic}, bright colours, storybook style, no text`,
-            slideTitle: post.title || 'Creative Fun for Ages 2–6',
+            prompt: `Bright flat-lay product marketing photo of printed kids colouring book and activity ebook pages about ${post.topic} for ages 2-6, crisp white A4 sheets with cute colouring line art and colourful crayons on a clean pastel desk, warm lighting, no text`,
+            slideTitle: post.title || 'Printable Activity Ebooks',
           },
         ];
 

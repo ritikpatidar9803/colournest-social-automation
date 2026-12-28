@@ -49,10 +49,10 @@ export async function runDailyContentGeneration({ force = false, maxPostsPerRun 
         });
         if (existing) continue;
 
-        let scheduledDate = istSlotToUtcDate(dateStr, slot);
+        const scheduledDate = istSlotToUtcDate(dateStr, slot);
         if (scheduledDate.getTime() < now.getTime()) {
-          // If slot time has already passed today when triggered manually, schedule 3 minutes from now
-          scheduledDate = new Date(now.getTime() + 3 * 60 * 1000);
+          // Skip slots whose IST time has already passed today so morning/afternoon posts never pile up at night
+          continue;
         }
 
         try {

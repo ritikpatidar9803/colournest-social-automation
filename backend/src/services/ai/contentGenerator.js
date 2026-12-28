@@ -51,8 +51,8 @@ Return a JSON object with exact keys:
   "imagePrompts": [
     ${
       isCarousel
-        ? `"Prompt for slide 1: cute colourful cartoon illustration...", "Prompt for slide 2: ...", "Prompt for slide 3: ..."`
-        : `"Detailed illustration prompt: bright cheerful cartoon illustration for kids aged ${targetAgeGroup}, cute friendly characters, crayons, colouring book vibe, pastel and vibrant colours, clean composition, NO text or watermarks in the generated artwork"`
+        ? `"Prompt for slide 1: bright flat-lay product marketing photo of printed ColourNest kids colouring book pages and activity ebook sheets on a clean pastel desk with colourful crayons...", "Prompt for slide 2: ...", "Prompt for slide 3: ..."`
+        : `"Product marketing visual showing open printable kids colouring book and activity ebook pages (${topic}) laid out neatly on a bright cheerful desk with colourful crayons and markers, cute line-art animal and learning activities visible on the crisp white A4 sheets, warm studio lighting, clean composition, NO embedded text or watermarks"`
     }
   ],
   "slideTitles": [${isCarousel ? '"Slide 1 short badge", "Slide 2 short badge", "Slide 3 short badge"' : '"Short 3-5 word visual badge"'}]
@@ -60,9 +60,10 @@ Return a JSON object with exact keys:
 
 Important rules for imagePrompts:
 - Generate exactly ${slideCount} prompt(s).
-- Describe cute, bright, child-friendly cartoon illustrations (animals, kids colouring, crayons, shapes, nature).
-- Explicitly instruct NO embedded text, NO gibberish letters, NO logos (our system adds crisp ColourNest branding afterward).
-- Never depict misleading product mockups.`;
+- ALWAYS showcase a kids' colouring book, printable activity sheets, or digital activity ebook spread (printed A4 colouring pages, tracing/maze/ABC worksheets, crayons, neat flat-lay or tabletop presentation) — NEVER just an isolated random cartoon character.
+- Match the specific topic (e.g., if dinosaurs, show a printed dinosaur colouring book page with crayons; if tracing/ABC, show printed tracing & ABC activity sheets; if product promo, show a neat stack/spread of printable colouring & activity ebook pages).
+- Keep the visual bright, inviting, parent-friendly, and clean.
+- Explicitly instruct NO embedded text, NO gibberish letters, NO logos (our system adds crisp ColourNest logo & www.colournest.in branding afterward).`;
 
   const raw = await generateAIText({ systemPrompt, userPrompt, jsonMode: true, temperature: 0.85 });
   const parsed = extractJsonFromAI(raw);
